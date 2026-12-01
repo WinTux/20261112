@@ -7,9 +7,9 @@ deny contains msg if {
 }
 # Hay más de un FROM con stage
 es_multistage if {
-    count([
-        instruction |
-        some instruction in input.dockerfile[0];
-        lower(instruction.Cmd) == "from"
-    ]) >= 2
+    some i
+    some j
+    i != j
+    lower(input.dockerfile[0][i].Cmd) == "from"
+    lower(input.dockerfile[0][j].Cmd) == "from"
 }
