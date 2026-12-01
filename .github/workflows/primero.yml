@@ -105,7 +105,7 @@ jobs:
         conftest parse --parser dockerfile producto-service/Dockerfile
         echo "=== parser pedido-service ==="
         conftest parse --parser dockerfile pedido-service/Dockerfile
-    - name: Verifiacndo políticas de seguridad sobre Dockerfiles
+    - name: Verificando políticas de seguridad sobre Dockerfiles
       run: |
         echo "=== test producto-service ==="
         conftest test --policy policy --parser dockerfile producto-service/Dockerfile --output json
