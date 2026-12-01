@@ -86,3 +86,28 @@ jobs:
     #    PEDIDO_SERVICE_URL: https://localhost:7071
     #  run: mvn -B test -pl producto-service,pedido-service
     
+    # --------------------------------------------------------
+    #  Hardening: OPA (Open Policy Agent) - Validación de políticas de seguridad sobre Dockerfiles
+    # --------------------------------------------------------
+
+    - name: Instalar Conftest
+      run: |
+        curl -L https://github.com/open-policy-agent/conftest/releases/download/v0.71.1/conftest_0.71.1_Linux_x86_64.tar.gz \
+        | tar zx
+        sudo mv conftest /usr/local/bin
+        conftest --version
+    - name: Validando las políticas
+      run: |
+        conftest verify --policy policy
+    - name: Debug del parser output del Dockerfile
+      run: |
+        echo "=== parser producto-service ==="
+        conftest parse --parser dockerfile producto-service/Dockerfile
+        echo "=== parser pedido-service ==="
+        conftest parse --parser dockerfile pedido-service/Dockerfile
+    - name: Verifiacndo políticas de seguridad sobre Dockerfiles
+      run: |
+        echo "=== test producto-service ==="
+        conftest test --policy policy --parser dockerfile producto-service/Dockerfile --output json
+        echo "=== test pedido-service ==="
+        conftest test --policy policy --parser dockerfile pedido-service/Dockerfile --output json
