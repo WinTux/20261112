@@ -118,9 +118,9 @@ jobs:
     #  Integrando SBOM con Trivy y reportandolo con SARIF
     # --------------------------------------------------------
     - name: Generar SBOM con Trivy (CycloneDX)
-      run: trivy fs . --format cyclonedx --output producto-trivy-sbom.json producto-service
+      run: trivy fs . --format cyclonedx --output producto-trivy-sbom.json
     - name: Generar SBOM con Trivy (CycloneDX)
-      run: trivy fs . --format cyclonedx --output pedido-trivy-sbom.json pedido-service
+      run: trivy fs . --format cyclonedx --output pedido-trivy-sbom.json
     - name: Trivy SBOM -> SARIF
       run: trivy sbom producto-trivy-sbom.json --format sarif --output producto-trivy-sbom.sarif
     - name: Subiendo con Sarif a GitHub Security
