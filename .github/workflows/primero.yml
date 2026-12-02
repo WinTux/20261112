@@ -65,6 +65,23 @@ jobs:
       
     - name: Build with Maven solo los módulos (sin tests)
       run: mvn -B -pl producto-service,pedido-service -am clean package -DskipTests
+    
+    # --------------------------------------------------------
+    #  SBOM (Software Bill of Materials) - Generación de SBOM para los módulos
+    # --------------------------------------------------------
+    - name: SBOM producto-service
+      uses: anchore/sbom-action@v0.15.11
+      with:
+        path: producto-service
+        output-file: producto-service-sbom.json
+        upload-artifact: true
+    - name: SBOM pedido-service
+      uses: anchore/sbom-action@v0.15.11
+      with:
+        path: pedido-service
+        output-file: pedido-service-sbom.json
+        upload-artifact: true
+    
     # --------------------------------------------------------
     #  Levantar PRODUCTO-SERVICE
     # --------------------------------------------------------
