@@ -74,14 +74,14 @@ jobs:
       with:
         path: producto-service
         format: cyclonedx-json
-        output-file: producto-service-sbom.json
+        output-file: producto-sbom.json
         upload-artifact: true
     - name: SBOM pedido-service
       uses: anchore/sbom-action@v0.15.11
       with:
         path: pedido-service
         format: cyclonedx-json
-        output-file: pedido-service-sbom.json
+        output-file: pedido-sbom.json
         upload-artifact: true
     
     # --------------------------------------------------------
