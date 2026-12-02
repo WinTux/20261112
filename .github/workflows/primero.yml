@@ -74,6 +74,7 @@ jobs:
       with:
         path: producto-service
         format: cyclonedx-json
+        artifact-name: producto-service-sbom
         output-file: producto-sbom.json
         upload-artifact: true
     - name: SBOM pedido-service
@@ -81,6 +82,7 @@ jobs:
       with:
         path: pedido-service
         format: cyclonedx-json
+        artifact-name: pedido-service-sbom
         output-file: pedido-sbom.json
         upload-artifact: true
     
