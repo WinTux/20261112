@@ -78,7 +78,11 @@ jobs:
         output-file: producto-sbom.json
         upload-artifact: false
         upload-release-assets: false
-
+    - name: Escaneo Snyk SBOM producto-service
+      continue-on-error: true
+      env:
+        SNYK_TOKEN:  ${{ secrets.SNYK_TOKEN }}
+      run: snyk sbom test --experimental --file=producto-sbom.json -d || true
     - name: SBOM pedido-service
       uses: anchore/sbom-action@v0.15.11
       with:
@@ -87,7 +91,11 @@ jobs:
         output-file: pedido-sbom.json
         upload-artifact: false
         upload-release-assets: false
-
+    - name: Escaneo Snyk SBOM pedido-service
+      continue-on-error: true
+      env:
+        SNYK_TOKEN:  ${{ secrets.SNYK_TOKEN }}
+      run: snyk sbom test --experimental --file=pedido-sbom.json -d || true
     # --------------------------------------------------------
     # Subida de SBOM como artefactos de GitHub
     # --------------------------------------------------------
@@ -98,14 +106,15 @@ jobs:
         name: producto-service-sbom
         path: producto-sbom.json
         retention-days: 5
-
+    
     - name: Upload SBOM pedido-service
       uses: actions/upload-artifact@v7.0.2
       with:
         name: pedido-service-sbom
         path: pedido-sbom.json
         retention-days: 5
-
+    
+    
     
     # --------------------------------------------------------
     #  Levantar PRODUCTO-SERVICE
