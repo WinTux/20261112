@@ -67,24 +67,45 @@ jobs:
       run: mvn -B -pl producto-service,pedido-service -am clean package -DskipTests
     
     # --------------------------------------------------------
-    #  SBOM (Software Bill of Materials) - Generación de SBOM para los módulos
+    # SBOM - Generación de Software Bill of Materials
     # --------------------------------------------------------
+
     - name: SBOM producto-service
       uses: anchore/sbom-action@v0.15.11
       with:
         path: producto-service
         format: cyclonedx-json
-        artifact-name: productosbom
         output-file: producto-sbom.json
-        upload-artifact: true
+        upload-artifact: false
+        upload-release-assets: false
+
     - name: SBOM pedido-service
       uses: anchore/sbom-action@v0.15.11
       with:
         path: pedido-service
         format: cyclonedx-json
-        artifact-name: pedidosbom
         output-file: pedido-sbom.json
-        upload-artifact: true
+        upload-artifact: false
+        upload-release-assets: false
+
+    # --------------------------------------------------------
+    # Subida de SBOM como artefactos de GitHub
+    # --------------------------------------------------------
+
+    - name: Upload SBOM producto-service
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: producto-service-sbom
+        path: producto-sbom.json
+        retention-days: 5
+
+    - name: Upload SBOM pedido-service
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: pedido-service-sbom
+        path: pedido-sbom.json
+        retention-days: 5
+
     
     # --------------------------------------------------------
     #  Levantar PRODUCTO-SERVICE
