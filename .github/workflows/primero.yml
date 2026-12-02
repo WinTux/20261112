@@ -114,8 +114,26 @@ jobs:
         path: pedido-sbom.json
         retention-days: 5
     
-    
-    
+    # --------------------------------------------------------
+    #  Integrando SBOM con Trivy y reportandolo con SARIF
+    # --------------------------------------------------------
+    - name: Generar SBOM con Trivy (CycloneDX)
+      run: trivy fs . --format cyclonedx --output producto-trivy-sbom.json producto-service
+    - name: Generar SBOM con Trivy (CycloneDX)
+      run: trivy fs . --format cyclonedx --output pedido-trivy-sbom.json pedido-service
+    - name: Trivy SBOM -> SARIF
+      run: trivy sbom producto-trivy-sbom.json --format sarif --output producto-trivy-sbom.sarif
+    - name: Subiendo con Sarif a GitHub Security
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: producto-trivy-sbom.sarif
+        category: producto-service
+    - name: Upload SARIF artifact
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: archivos-sarif
+        path: "*.sarif"
+        retention-days: 5
     # --------------------------------------------------------
     #  Levantar PRODUCTO-SERVICE
     # --------------------------------------------------------
