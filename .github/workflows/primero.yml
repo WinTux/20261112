@@ -154,6 +154,23 @@ jobs:
       run: |
         docker build -t producto-service:v1 --build-arg SERVICE_NAME=producto-service -f producto-service/Dockerfile .
         docker build -t pedido-service:v1 --build-arg SERVICE_NAME=pedido-service -f pedido-service/Dockerfile .
+    # --------------------------------------------------------
+    #  Escaneo de imagenes con Trivy (Vulnerability Scan)
+    # --------------------------------------------------------
+    - name: Escaneo de imagen producto-service
+      uses: aquasecurity/trivy-action@v0.36.0
+      with:
+        scan-type: image
+        image-ref: 'producto-service:v1'
+        ignore-unfixed: true
+        severity: 'HIGH,CRITICAL'
+    - name: Escaneo de imagen pedido-service
+      uses: aquasecurity/trivy-action@v0.36.0
+      with:
+        scan-type: image
+        image-ref: 'pedido-service:v1'
+        ignore-unfixed: true
+        severity: 'HIGH,CRITICAL'
     - name: Esperar hasta que el servicio esté listo
       run: sleep 25
     #- name: Ejecutando pruebas de integración (multi módulo)
