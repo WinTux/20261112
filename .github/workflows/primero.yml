@@ -147,6 +147,13 @@ jobs:
         --server.port=7070 \
         --spring.datasource.url=jdbc:postgresql://localhost:5432/productodb \
         > ../logs/producto-service.log 2>&1 &
+    # --------------------------------------------------------
+    #  Creando imagenes Docker de los microservicios
+    # --------------------------------------------------------
+    - name: Construyendo imagenes Docker
+      run: |
+        docker build -t producto-service:v1 --build-arg SERVICE_NAME=producto-service -f producto-service/Dockerfile .
+        docker build -t pedido-service:v1 --build-arg SERVICE_NAME=pedido-service -f pedido-service/Dockerfile .
     - name: Esperar hasta que el servicio esté listo
       run: sleep 25
     #- name: Ejecutando pruebas de integración (multi módulo)
