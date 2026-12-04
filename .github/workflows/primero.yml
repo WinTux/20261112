@@ -171,6 +171,14 @@ jobs:
         image-ref: 'pedido-service:v1'
         ignore-unfixed: true
         severity: 'HIGH,CRITICAL'
+    # Opcional, detener el pipeline si hay vulnerabilidades críticas
+    - name: Cuando se encuentren vulnerabilidadesHIGH o CRITICAL
+      run: |
+        if grep -kR "CRITICAL\|HIGH" trivy*; then
+          echo "Se encontraron vulnerabilidades HIGH o CRITICAL. Deteniendo el pipeline."
+          exit 1
+        fi
+
     - name: Esperar hasta que el servicio esté listo
       run: sleep 25
     #- name: Ejecutando pruebas de integración (multi módulo)
