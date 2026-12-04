@@ -1,0 +1,79 @@
+# ==============================================
+# Reglas FALCO para nuestros microservicios Spring Boot
+# ==============================================
+# Macro para detectar contenedores (no host)
+- macro: container
+  condition: container.id != host
+# (Opcional) Macro para detectar procesos recien ejecutados
+- macro: spawned_process
+  condition: evt.type in (execve, execveat)
+# --------------------------------------
+# Lista de processos permitidos
+# --------------------------------------
+- list: procesos_permitidos
+  items:
+    - java
+    - java.bin
+    - java.exe
+    - /usr/bin/java
+# *********************************************************************
+# Regla 1: Detectar shell interactiva dentro del contenedor
+# *********************************************************************
+- rule: Shell_dentro_del_Contenedor
+  desc: Detecta la ejecución de sh/bash dentro de un contenedor Spring Boot.
+  condition: >
+    spawned_process and container and proc.name in (sh, bash, ash, zsh)
+  output: >
+    [ALERTA] Se ha detectado la ejecución de un shell dentro del contenedor {{container.id}} ({{container.image.repository}}:{{container.image.tag}}) por el proceso {{proc.name}} (PID: {{proc.pid}})
+  priority: CRITICAL
+  tags: [contenedor, proceso, seguridad]
+# *********************************************************************
+# Regla 2: Ejecución sospechosa de comandos dentro del contenedor
+# *********************************************************************
+- rule: Procesos_Sospechosos_En_Contenedor_SpringBoot
+  desc: Detecta la ejecución de herramientas que normalmente no están en un runtime java.
+  condition: >
+    spawned_process and container and 
+    proc.name in (curl, wget, nc, netcat, nmap, telnet, python, perl, ruby, sh, tcpdump)
+  output: >
+    [ALERTA] Se ha detectado la ejecución de un proceso sospechoso dentro del contenedor {{container.id}} ({{container.image.repository}}:{{container.image.tag}}) por el proceso {{proc.name}} (PID: {{proc.pid}})
+  priority: WARNING
+  tags: [contenedor, runtime, ataque]
+# *********************************************************************
+# Regla 3: Modificación de /etc dentro del contenedor
+# *********************************************************************
+- rule: Escritura_en_etc_del_Contenedor
+  desc: Detecta intentos de escribir en /etc/* desde contenedores Spring Boot.
+  condition: >
+    container and (evt.type in (open, openat, creat, openat2))
+    and fd.name startswith "/etc" and
+    evt.arg.flags contains O_WRONLY
+  output: >
+    [ALERTA] Se ha detectado un intento de escritura en /etc desde el contenedor {{container.id}} ({{container.image.repository}}:{{container.image.tag}}) por el proceso {{proc.name}} (PID: {{proc.pid}})
+  priority: ERROR
+  tags: [contenedor, filesystem, escalado_privilegios]
+# *********************************************************************
+# Regla 4: Acceso al socket de Docker desde el contenedor (posible escape)
+# *********************************************************************
+- rule: Acceso_a_Docker_Socket_En_Contenedor
+  desc: El acceso a docker.sock puede indicar un intento de escape del contenedor.
+  condition: >
+    container and
+    fd.name = "/var/run/docker.sock" and
+    (evt.type in (open, openat, openat2))
+  output: >
+    [ALERTA] Se ha detectado un intento de acceso al socket de Docker desde el contenedor {{container.id}} ({{container.image.repository}}:{{container.image.tag}}) por el proceso {{proc.name}} (PID: {{proc.pid}})
+  priority: CRITICAL
+  tags: [contenedor, escalado_privilegios, escape]
+# *********************************************************************
+# Regla 5: Acceso a archivos sensibles dentro del contenedor (ej: /etc/shadow)
+# *********************************************************************
+- rule: Lectura_de_Archivos_Sensibles_En_Contenedor
+  desc: Detecta intentos de leer archivos sensibles dentro del contenedor.
+  condition: >
+    container and (evt.type in (open, openat, openat2))
+    and fd.name in ("/etc/shadow", "/etc/passwd", "/root/.ssh/id_rsa", "/run/secrets", "/var/run/secrets/kubernetes.io/serviceaccount/token")
+  output: >
+    [ALERTA] Se ha detectado un intento de lectura de archivos sensibles desde el contenedor {{container.id}} ({{container.image.repository}}:{{container.image.tag}}) por el proceso {{proc.name}} (PID: {{proc.pid}})
+  priority: WARNING
+  tags: [contenedor, filesystem, secrets]
