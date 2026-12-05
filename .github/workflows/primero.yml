@@ -185,6 +185,16 @@ jobs:
         scan-ref: '.'
         ignore-unfixed: true
         severity: 'HIGH,CRITICAL'
+    # --------------------------------------------------------
+    #  Ejecutando reglas FALCO
+    # --------------------------------------------------------
+    - name: Ejecutando reglas FALCO mediante Docker
+      run: |
+        docker run --rm \
+          -v ${{ github.workspace }}/rules:/rules \
+          falcosecurity/falco:latest \
+          falco --list -r /rules/springboot-runtime.yaml
+
     - name: Esperar hasta que el servicio esté listo
       run: sleep 25
     #- name: Ejecutando pruebas de integración (multi módulo)

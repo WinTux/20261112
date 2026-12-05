@@ -77,3 +77,17 @@
     [ALERTA] Se ha detectado un intento de lectura de archivos sensibles desde el contenedor {{container.id}} ({{container.image.repository}}:{{container.image.tag}}) por el proceso {{proc.name}} (PID: {{proc.pid}})
   priority: WARNING
   tags: [contenedor, filesystem, secrets]
+# *********************************************************************
+# Regla 6: Procesos hijos inesperados desde Java/SpringBoot
+# *********************************************************************
+- rule: Java_Generando_Procesos_Inesperados
+  desc: Las aplicaciones SpringBoot normalmente no generan subprocesos del sistema operativo (inesperados).
+  condition: >
+    (evt.type in (execve, execveat)) and 
+    container and 
+    proc.pname in (procesos_permitidos) and 
+    not proc.name in (procesos_permitidos)
+  output: >
+    [ALERTA] Se ha detectado un proceso hijo inesperado generado por Java/SpringBoot dentro del contenedor {{container.id}} ({{container.image.repository}}:{{container.image.tag}}). Proceso padre: {{proc.pname}}, Proceso hijo: {{proc.name}} (PID: {{proc.pid}})
+  priority: NOTICE
+  tags: [springboot, runtime, sospechoso]
