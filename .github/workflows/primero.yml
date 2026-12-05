@@ -194,7 +194,12 @@ jobs:
           -v ${{ github.workspace }}/rules:/rules \
           falcosecurity/falco:latest \
           falco --list -r /rules/springboot-runtime.yaml
-
+    - name: Validadno las reglas FALCO personalizadas
+      run: |
+        docker run --rm \
+          -v ${{ github.workspace }}/rules:/rules \
+          falcosecurity/falco:latest \
+          falco --dry-run -r /rules/springboot-runtime.yaml --validate
     - name: Esperar hasta que el servicio esté listo
       run: sleep 25
     #- name: Ejecutando pruebas de integración (multi módulo)
