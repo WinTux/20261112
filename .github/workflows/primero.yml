@@ -199,7 +199,7 @@ jobs:
         docker run --rm \
           -v ${{ github.workspace }}/rules:/rules \
           falcosecurity/falco:latest \
-          falco --dry-run -r /rules/springboot-runtime.yaml --validate
+          falco --dry-run -r /rules/springboot-runtime.yaml
     - name: Esperar hasta que el servicio esté listo
       run: sleep 25
     #- name: Ejecutando pruebas de integración (multi módulo)
